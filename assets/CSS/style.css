@@ -267,7 +267,7 @@ agrega al boton), unicamente afectando la ultima flechita. */
     margin-bottom: min(5%, 4em);
 }
 
-.container a{
+.container a {
     font-size: 16px;
     text-align: center;
     color: var(--green_text);
@@ -279,6 +279,7 @@ agrega al boton), unicamente afectando la ultima flechita. */
     align-items: center;
     flex-direction: column;
 }
+
 /* Estilos de la barra para la navegacion entre paginas */
 .control_pages_bar {
     display: flex;
@@ -344,7 +345,7 @@ input {
     margin-bottom: 10px;
 }
 
-input[type="checkbox"]{
+input[type="checkbox"] {
     border-radius: 10px;
     padding: 0;
     margin: 0;
@@ -353,14 +354,16 @@ input[type="checkbox"]{
 }
 
 .checkbox_label {
-  display: flex;
-  align-items: center; /* centra verticalmente */
-  gap: 10px; /* espacio entre checkbox y texto */
-  width: 100%;
-  margin-left: 30%;
+    display: flex;
+    align-items: center;
+    /* centra verticalmente */
+    gap: 10px;
+    /* espacio entre checkbox y texto */
+    width: 100%;
+    margin-left: 30%;
 }
 
-.checkbox_label input[type="checkbox"]{
+.checkbox_label input[type="checkbox"] {
     width: 10%;
 }
 
@@ -389,11 +392,11 @@ table {
 }
 
 tbody {
-    font-size: small;
+    font-size: medium;
 }
 
 thead {
-    font-size: small;
+    font-size: large;
 }
 
 td,
@@ -551,9 +554,161 @@ dialog .dialog_body button {
     width: 100%;
 }
 
-dialog h2{
+dialog h2 {
     color: var(--green_text);
     margin-bottom: 10px;
+}
+
+/*
+Estilos del dashboard
+*/
+
+.dash_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.dash_grid_panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+}
+
+.dash_card {
+    background: #fff;
+    border: 1px solid #e3e3e3;
+    border-left: 6px solid #2F6842;
+    border-radius: 8px;
+    padding: 16px 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.dash_card.dash_warning {
+    border-left-color: #d68a00;
+}
+
+.dash_card.dash_danger {
+    border-left-color: #c0392b;
+}
+
+.dash_label {
+    font-size: 0.9rem;
+    color: #666;
+    margin: 0 0 6px 0;
+}
+
+.dash_value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #2F6842;
+    margin: 0;
+}
+
+.dash_card.dash_warning .dash_value {
+    color: #d68a00;
+}
+
+.dash_card.dash_danger .dash_value {
+    color: #c0392b;
+}
+
+.dash_unit {
+    font-size: 1rem;
+    font-weight: normal;
+    color: #666;
+}
+
+.dash_note {
+    font-size: 0.85rem;
+    color: #666;
+    margin: 6px 0 0 0;
+}
+
+.dash_panel_title {
+    margin: 0 0 12px 0;
+    font-size: 1.1rem;
+}
+
+.dash_bar_row {
+    margin-bottom: 12px;
+}
+
+.dash_bar_header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.dash_bar_track {
+    background: #e9efeb;
+    border-radius: 4px;
+    height: 10px;
+    overflow: hidden;
+}
+
+.dash_bar_fill {
+    background: #2F6842;
+    height: 100%;
+    border-radius: 4px;
+}
+
+.dash_bar_fill.dash_done {
+    background: #9db8a6;
+}
+
+.dash_badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    color: #fff;
+    background: #777;
+}
+
+.dash_badge.dash_entrada {
+    background: #2F6842;
+}
+
+.dash_badge.dash_salida {
+    background: #c0392b;
+}
+
+.dash_badge.dash_retorno {
+    background: #2874a6;
+}
+
+.dash_list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dash_list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+    word-break: break-all;
+}
+
+.dash_list li:last-child {
+    border-bottom: none;
+}
+
+.dash_link {
+    display: inline-block;
+    margin-top: 12px;
+    color: #2F6842;
+    font-weight: bold;
+}
+
+.dash_empty {
+    color: #666;
+    margin: 0;
+}
+
+.dash_table_wrapper {
+    overflow-x: auto;
 }
 
 /*

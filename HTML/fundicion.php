@@ -51,7 +51,7 @@ $controlPaginas = controlPaginas(
     $pagina
 );
 
-$queryFundicion = $db->doQuery("SELECT cantidad FROM stock_fundicion_total ORDER BY id_stock_fundicion DESC LIMIT 1");
+$queryFundicion = $db->doQuery("SELECT cantidad FROM stock_fundicion_total ORDER BY id_stock_fundicion DESC LIMIT 1", []);
 $stockFundicion = isset($queryFundicion[0]["cantidad"]) ? $queryFundicion[0]["cantidad"] : 0;
 
 ?>
@@ -190,4 +190,21 @@ $stockFundicion = isset($queryFundicion[0]["cantidad"]) ? $queryFundicion[0]["ca
 <script src="../assets/JS/control_dialogos.js"> </script>
 <script>
     pintarNegritas(<?php echo $controlPaginas["totalPaginas"]; ?>, <?php echo $controlPaginas["paginaActual"]; ?>);
+    function pintarTipo() {
+        const filas = document.querySelectorAll("table tr");
+        filas.forEach(fila => {
+            const celdas = fila.querySelectorAll("td");
+            celdas.forEach(celda => {
+                if (celda.textContent.trim() === "Entrada") {
+                    celda.style.backgroundColor = "#96cf4bff";
+                    celda.style.color = "white";
+                } else if (celda.textContent.trim() === "Salida") {
+                    celda.style.backgroundColor = "rgb(207, 75, 75)";
+                    celda.style.color = "white";
+                }
+            });
+        });
+    }
+
+    pintarTipo();
 </script>

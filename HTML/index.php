@@ -59,7 +59,7 @@ if($valLog != null){
             const serverResponse = await response.json()
             switch (serverResponse.RESULT){
                 case "success_login":
-                    window.location.href ="../HTML/ayuda.php"
+                    window.location.href ="../HTML/dashboard.php"
                 break;
                  case "invalid_password":
                     wrongPassword.textContent = "Contraseña incorrecta";

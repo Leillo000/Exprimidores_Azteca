@@ -45,21 +45,19 @@ JOIN sessions AS s ON s.user_id = u.user_id WHERE s.session_id = ?",
                     </svg>
                 </button>
             </li>
-            <!-- Boton de Menu-->
+            <!--  Dashboard -->
             <li class="active">
-                <a href="ayuda.php">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="icon icon-tabler icons-tabler-outline icon-tabler-help">
+                <a href="dashboard.php">
+                    <svg xmlns="http://www.w3.org/2000/svg" width=24 height=24 viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className="icon icon-tabler icons-tabler-filled icon-tabler-layout-dashboard">
                         <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
-                        <path d="M12 17l0 .01" />
-                        <path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4" />
+                        <path
+                            d="M9 3a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zm0 12a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2zm10 -4a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zm0 -8a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2z" />
                     </svg>
-                    <span>Ayuda</span>
+                    <span>Panel principal</span>
                 </a>
             </li>
-
             <!-- Submenú de piezas -->
             <li>
                 <button onclick=toggleSubMenu(this) class="dropdown-btn">
@@ -193,31 +191,31 @@ JOIN sessions AS s ON s.user_id = u.user_id WHERE s.session_id = ?",
                 <!-- Boton de Usuarios-->
                 <?php if ($isAdmin[0]["rol"] == 1) { ?>
 
-                <!-- Submenú de fundición -->
-            <li>
-                <button onclick=toggleSubMenu(this) class="dropdown-btn">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="icon icon-tabler icons-tabler-outline icon-tabler-flame">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path
-                            d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" />
-                    </svg>
-                    <span> Fundición </span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-down">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path d="M6 9l6 6l6 -6" />
-                    </svg>
-                </button>
-                <ul class="sub-menu">
-                    <div>
-                        <li><a href="retorno.php">Agregar retorno</a></li>
-                        <li><a href="fundicion.php">Aluminio en fundición</a></li>
-                    </div>
-                </ul>
-            </li>
+                    <!-- Submenú de fundición -->
+                <li>
+                    <button onclick=toggleSubMenu(this) class="dropdown-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="icon icon-tabler icons-tabler-outline icon-tabler-flame">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                            <path
+                                d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" />
+                        </svg>
+                        <span> Fundición </span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-down">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                            <path d="M6 9l6 6l6 -6" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu">
+                        <div>
+                            <li><a href="retorno.php">Agregar retorno</a></li>
+                            <li><a href="fundicion.php">Aluminio en fundición</a></li>
+                        </div>
+                    </ul>
+                </li>
 
                 <li class="active">
                     <a href="usuarios.php">
@@ -265,7 +263,6 @@ JOIN sessions AS s ON s.user_id = u.user_id WHERE s.session_id = ?",
                 </li>
 
             <?php } ?>
-
             <!-- Boton para cerrar sesión-->
             <li class="active">
                 <a onclick="cerrarSesion()">
@@ -279,6 +276,20 @@ JOIN sessions AS s ON s.user_id = u.user_id WHERE s.session_id = ?",
                     </svg>
                     </svg>
                     <span>Cerrar sesión</span>
+                </a>
+            </li>
+             <!-- Boton de Ayuda-->
+            <li class="active">
+                <a href="ayuda.php">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="icon icon-tabler icons-tabler-outline icon-tabler-help">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+                        <path d="M12 17l0 .01" />
+                        <path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4" />
+                    </svg>
+                    <span>Ayuda</span>
                 </a>
             </li>
         </ul>
