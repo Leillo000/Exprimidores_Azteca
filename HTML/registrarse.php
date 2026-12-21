@@ -65,6 +65,8 @@
                 alert("Te has registrado correctamente");
                 window.location.href = "index.php";
                 break;
+            case "error": 
+                alert("Ha ocurrido un error en el servidor. Inténtelo más tarde o llame a soporte técnico.");
         }
 
     })
