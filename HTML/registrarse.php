@@ -42,6 +42,8 @@
     const url = "../controllers/PHP/sign_in.php"
     document.getElementById('signInForm').addEventListener("submit", async (e) => {
         e.preventDefault();
+        wrongEmail.hidden = true;
+        wrongPassword.hidden = true;
         formData = new FormData((e).target);
         const response = await fetch(url, {
             method: "POST",

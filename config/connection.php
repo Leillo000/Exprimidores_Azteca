@@ -1,7 +1,7 @@
 <?php
 $server = "localhost"; 
 $user = "root"; 
-$pwd = ""; 
+$pwd = "123"; 
 $bd = "exprimidores_azteca"; 
 
 $conexion = new mysqli($server, $user, $pwd, $bd);

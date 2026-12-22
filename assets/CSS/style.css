@@ -377,6 +377,11 @@ a {
     color: black;
 }
 
+.wrong_login{
+    color: rgb(238, 37, 37);
+    font-size: 12px;
+}
+
 /* Estilos de la tabla */
 
 table {

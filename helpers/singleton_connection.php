@@ -6,7 +6,7 @@ class Database
 
     private function __construct()
     {
-        $this->pdo = new PDO("mysql:host=localhost;dbname=exprimidores_azteca", "root", "");
+        $this->pdo = new PDO("mysql:host=localhost;dbname=exprimidores_azteca", "root", "123");
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     }
 
