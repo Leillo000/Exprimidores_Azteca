@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
     } else if ($usarAluminioFundicion == 1 && !isset($aluminioFundicion[0]["cantidad"])) {
         echo "<script>
                     alert('No existen registros de aluminio en fundición.')
-                    window.location.href = '../../HTML/retorno.php';
+                    window.location.href = '../HTML/carrito.php';
                     </script>";
         exit();
     }
@@ -275,7 +275,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
         $borrar_carrito = $conexion->query('DELETE FROM carrito');
         echo "<script>
     alert('Pedido realizado exitosamente.');
-            window.location.href = '../HTML/index.php';
+            window.location.href = '../HTML/dashboard.php';
             </script>";
         // Agregar un mensaje de finalizado que lo mande de nuevo a tomar_pedido.php que confirme este
         exit();
