@@ -95,7 +95,7 @@ $query_clientes = $conexion->query("SELECT id_cliente, nombre FROM empresas WHER
         <div class="DialogCenterItems">
             <div class="dialog_body">
                 <!-- Formulario para enviar los datos al servidor para procesarlos -->
-                <form method="post" action="../controllers/procesar_carrito.php">
+                <form id="formFinalizarPedido">
                     <div class="center_items">
                         <h2> Selecciona el cliente </h2>
                         <br>
@@ -106,7 +106,7 @@ $query_clientes = $conexion->query("SELECT id_cliente, nombre FROM empresas WHER
                                 </option>
                             <?php } ?>
                         </select>
-                        <button class="button" type="submit" name="accion" value="finalizar">
+                        <button class="button" type="submit">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-check">
@@ -114,6 +114,7 @@ $query_clientes = $conexion->query("SELECT id_cliente, nombre FROM empresas WHER
                                 <path d="M5 12l5 5l10 -10" />
                             </svg>
                         </button>
+                        <input type="hidden" name="accion" value="finalizar">
                         <br><br>
                         <label class="checkbox_label" for="usarAluminio">
                             <input name="usarAluminio" type="checkbox">

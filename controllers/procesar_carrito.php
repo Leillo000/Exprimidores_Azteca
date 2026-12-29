@@ -98,10 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
         // ===== VERIFICAR SI HAY POR LO MENOS UN PRODUCTO EN EL PEDIDO =====
 
         if (!$_carrito) {
-            echo "<script>
-            alert('Debe de haber al menos 1 producto para finalizar el pedido.');
-            window.location.href = '../HTML/tomar_pedido.php';
-          </script>";
+            echo json_encode(["RESULT" => "not_products_selected"]);
             exit();
         }
 
@@ -145,28 +142,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
             if (
                 $stock_aluminio_actual['cantidad_kg'] < $total_aluminio_pedido_kg
             ) {
-                // Obtiene la diferencia entre el stock de aluminio con el que se cuenta y el pedido para mandar a fundicion
-                $aluminio_requerido = $total_aluminio_pedido_kg - $stock_aluminio_actual['cantidad_kg'];
-                echo "<script>
-            alert('No se cuenta con suficiente aluminio. Se requieren " . $aluminio_requerido . " kg más para seguir con el pedido.');
-            window.location.href = '../HTML/tomar_pedido.php';
-          </script>";
+                echo json_encode(["RESULT" => "not_enough_aluminum"]);
                 exit();
                 // Verifica que la cantidad pedida no supere el minimo de stock
-            } else if ($resultado_aluminio <= 200) {
-                $aluminio_requerido = 201 - $resultado_aluminio;
-                echo "<script>
-            alert('¡ALERTA! No se cuenta con suficiente aluminio. El pedido supera el minimo de stock de aluminio. Se requieren " . $aluminio_requerido . " kg más para seguir con el pedido.');
-            window.location.href = '../HTML/tomar_pedido.php';
-          </script>";
-                exit();
             }
         } else {
-            echo "<script>
-            alert('Debes de registrar primero cuanto aluminio tienes para poder seguir con el pedido.');
-            window.location.href = '../HTML/tomar_pedido.php';
-          </script>";
-            ;
+            echo json_encode(["RESULT" => "not_registrers_aluminum"]);
             exit();
         }
 
@@ -193,7 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
         if ($pedido_data)
             $pedido = $pedido_data['id_pedido'];
         else {
-            echo "<script>alert('No se introdujo el pedido con éxito.')</script>";
+            echo json_encode(["RESULT" => "error"]);
             exit();
         }
         // Se prepara la inserción a la base de datos de detalles pedido
@@ -273,10 +254,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
         }
 
         $borrar_carrito = $conexion->query('DELETE FROM carrito');
-        echo "<script>
-    alert('Pedido realizado exitosamente.');
-            window.location.href = '../HTML/dashboard.php';
-            </script>";
+        echo json_encode(["RESULT" => "success_request"]);
         // Agregar un mensaje de finalizado que lo mande de nuevo a tomar_pedido.php que confirme este
         exit();
     }
