@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
             exit();
             break;
         case "finalizar":
+
             $cliente = isset($_POST['id_cliente']) ? intval($_POST['id_cliente']) : 0;
             $usarAluminioFundicion = isset($_POST['usarAluminio'])
                 ? ($_POST['usarAluminio'] === 'on' ? 1 : intval($_POST['usarAluminio']))
@@ -65,12 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
                 exit();
             }
 
-            $procesar_carrito = $conexion->query('SELECT * FROM carrito');
-            $_carrito = $procesar_carrito->fetch_assoc();
-
-            // ===== VERIFICAR SI HAY POR LO MENOS UN PRODUCTO EN EL PEDIDO =====
-
-            if (!$_carrito) {
+            $verificarCarrito = $db->doQuery("SELECT id_carrito FROM carrito LIMIT 1");
+            if (!isset($verificarCarrito[0]["id_carrito"])) {
                 echo json_encode(["RESULT" => "not_products_selected"]);
                 exit();
             }
@@ -78,133 +75,95 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
             //===== VERIFICAR SI HAY SUFICIENTE ALUMINIO =====
 
             // 1) Se obtiene el total de aluminio que se requiere para concretar el pedido
-            // Itera n veces según los registros que tenga el carrito, es decir, sus distintos productos.
 
-            $verificar_aluminio = $conexion->query('SELECT * FROM carrito');
-
+            $verificar_aluminio = $conexion->query('SELECT id_producto, cantidad FROM carrito');
             $total_aluminio_pedido_kg = 0;
-            while ($_carrito_2 = $verificar_aluminio->fetch_assoc()) {
+            while ($productos = $verificar_aluminio->fetch_assoc()) {
 
                 $stmt = $conexion->prepare('SELECT peso FROM productos WHERE id_producto= ?');
-                $stmt->bind_param('i', $_carrito_2['id_producto']);
+                $stmt->bind_param('i', $productos['id_producto']);
                 $stmt->execute();
                 $res_peso = $stmt->get_result();
                 $peso_u = $res_peso->fetch_assoc();
                 $stmt->reset();
                 // Obtiene el total de aluminio del pedido, multiplicando el peso unitario por la cantidad del producto pedido
-                $total_aluminio_pedido_kg += (intval($peso_u['peso']) * intval($_carrito_2['cantidad'])) / 1000;
+                $total_aluminio_pedido_kg += (intval($peso_u['peso']) * intval($productos['cantidad'])) / 1000;
             }
 
             // Se considera la merma de aluminio
             $total_aluminio_pedido_kg += ($total_aluminio_pedido_kg * 0.1);
 
             // 2) Se obtiene el ultimo registro de aluminio, es decir, el aluminio actual
-
-            $query_verificar = $conexion->query('SELECT cantidad_kg FROM stock_aluminio ORDER BY fecha DESC LIMIT 1');
-            $stock_aluminio_actual = $query_verificar->fetch_assoc();
+            $stockActual = $db->doQuery("SELECT cantidad_kg FROM stock_aluminio ORDER BY id_stock DESC LIMIT 1"); // Es más eficiente ordenar por su índice
 
             // 3) VERIFICAR si hay stock necesario para poder realizar el pedido
 
-            // ===== ASEGURARSE QUE EXISTA AL MENOS UN REGISTRO DE CUÁNTO ALUMINIO TIENE PARA PODER CONTINUAR =====
-
-            if ($stock_aluminio_actual) {
-                //Verifica que haya aluminio suficiente y que si el pedido supera el mínimo de stock. 
-                // Se considera la merma
-                $resultado_aluminio = $stock_aluminio_actual['cantidad_kg'] - $total_aluminio_pedido_kg;
-
-                if (
-                    $stock_aluminio_actual['cantidad_kg'] < $total_aluminio_pedido_kg
-                ) {
+            if (isset($stockActual[0]["cantidad_kg"])) { // Asegurarse de que almenos haya un registro de aluminio
+                if ($stockActual[0]["cantidad_kg"] < $total_aluminio_pedido_kg) {
                     echo json_encode(["RESULT" => "not_enough_aluminum"]);
                     exit();
-                    // Verifica que la cantidad pedida no supere el minimo de stock
                 }
+                $resultado_aluminio = $stockActual[0]["cantidad_kg"] - $total_aluminio_pedido_kg;
             } else {
                 echo json_encode(["RESULT" => "not_registers_aluminum"]);
                 exit();
             }
 
             // ===== SI EL PEDIDO CUMPLE CON LAS ANTERIORES CONDICIONES, ENTONCES EL PEDIDO PUEDE PROCEDER Y REALIZARSE =====
-            // Se crea un nuevo pedido en la base de datos
-            $stmt_2 = $conexion->prepare('INSERT INTO pedidos(id_cliente, fecha, etapa, tipo_observacion, pesaje_total)
-    VALUES (?, ?, ?, ?, ?)');
+            $db->doQuery("INSERT INTO pedidos(id_cliente, fecha, etapa, tipo_observacion, pesaje_total)
+            VALUES (?, ?, ?, ?, ?)", [$cliente, $fecha, $etapa, $tipo_observacion, $total_aluminio_pedido_kg]);
 
-            $stmt_2->bind_param('isssd', $cliente, $fecha, $etapa, $tipo_observacion, $total_aluminio_pedido_kg);
-            $stmt_2->execute();
-
-            // Se obtiene el ID del pedido para introducirlo en detalles_pedido
-            $stmt_3 = $conexion->prepare('SELECT id_pedido FROM pedidos 
-    WHERE id_cliente = ? AND fecha = ? ORDER BY fecha DESC LIMIT 1');
-
-            $stmt_3->bind_param('is', $cliente, $fecha);
-            $stmt_3->execute();
-
-            $resultado = $stmt_3->get_result();
-            $pedido_data = $resultado->fetch_assoc();
-
-            // Verifica que pedido_data no sea null
-
-            if ($pedido_data)
-                $pedido = $pedido_data['id_pedido'];
+            // Se obtiene el ID del último pedido para introducirlo en detalles_pedido
+            $pedidoData = $db->doQuery("SELECT id_pedido FROM pedidos ORDER BY id_pedido DESC LIMIT 1");
+            if ($pedidoData)
+                $pedido = $pedidoData[0]["id_pedido"];
             else {
                 echo json_encode(["RESULT" => "error"]);
                 exit();
             }
+
             // Se prepara la inserción a la base de datos de detalles pedido
             $stmt_4 = $conexion->prepare('INSERT INTO detalles_pedidos(id_pedido, id_producto, cantidad, subtotal) 
-    VALUES (?, ?, ?, ?)');
+            VALUES (?, ?, ?, ?)');
 
 
             // Se crea una consulta para pasar los datos del carrito a detalles_pedido
-            $procesar_carrito_1 = $conexion->query('SELECT id_producto, cantidad FROM carrito');
+            $procesarCarrito = $conexion->query('SELECT id_producto, cantidad FROM carrito');
 
-            while ($_carrito_1 = $procesar_carrito_1->fetch_assoc()) {
+            while ($carrito = $procesarCarrito->fetch_assoc()) {
 
                 // Se obtiene el precio unitario de cada pedido para saber el subtotal de cada producto
                 $stmt_1 = $conexion->prepare('SELECT precio_unitario FROM productos WHERE id_producto = ?');
-                $stmt_1->bind_param('i', $_carrito_1['id_producto']);
+                $stmt_1->bind_param('i', $carrito['id_producto']);
                 $stmt_1->execute();
 
                 $resultado_precio_u = $stmt_1->get_result();
                 $precio_unitario = $resultado_precio_u->fetch_assoc();
-
-                $subtotal = intval($_carrito_1['cantidad']) * floatval($precio_unitario['precio_unitario']);
-
+                $subtotal = intval($carrito['cantidad']) * floatval($precio_unitario['precio_unitario']);
                 // Agregar los productos a detalles del producto
                 $stmt_4->bind_param
                 (
                     'iiid',
                     $pedido,
-                    $_carrito_1['id_producto'],
-                    $_carrito_1['cantidad'],
+                    $carrito['id_producto'],
+                    $carrito['cantidad'],
                     $subtotal
                 );
                 $stmt_4->execute();
-
-                // ESTA ES SUPER NECESARIA PARA PODER LIMPIAR LA SENTENCIA DE BIND_PARAM
-                $stmt_4->reset();
+                $stmt_4->reset(); // Limpia los parámetros de bindparam
             }
-
-            $stmt_5 = $conexion->prepare('SELECT nombre FROM empresas WHERE id_cliente = ? ');
-            $stmt_5->bind_param('i', $cliente);
-            $stmt_5->execute();
-            $obtenerResultados = $stmt_5->get_result();
-            $obtenerCliente = $obtenerResultados->fetch_assoc();
+            $obtenerCliente = $db->doQuery("SELECT nombre FROM empresas WHERE id_cliente = ?", [$cliente]);
 
             $tipo = "Salida";
-            $descripcion = "Salida de " . (string) $total_aluminio_pedido_kg . "kg de aluminio en el pedido No. " . (string) $pedido_data['id_pedido'] . " del cliente " . $obtenerCliente['nombre'];
+            $descripcion = "Salida de " . (string) $total_aluminio_pedido_kg . "kg de aluminio en el pedido No. " . (string) $pedidoData[0]['id_pedido'] . " del cliente " . $obtenerCliente[0]['nombre'];
             // ===== RESTAR EL STOCK DE ALUMINIO =====
-            $stmt_actualizar_aluminio = $conexion->prepare('INSERT INTO stock_aluminio(cantidad_kg, fecha, tipo, descripcion) VALUES(?, ?, ?, ?)');
-            $stmt_actualizar_aluminio->bind_param('dsss', $resultado_aluminio, $fecha, $tipo, $descripcion);
-            $stmt_actualizar_aluminio->execute();
-            // Se vacia la tabla de carrito
+            $db->doQuery("INSERT INTO stock_aluminio(cantidad_kg, fecha, tipo, descripcion) VALUES(?, ?, ?, ?)", [$resultado_aluminio, $fecha, $tipo, $descripcion]);
 
             /* 
             El aluminio de salida es el aluminio que se le va a restar al de fundición. Si el aluminio que está
             en fundición es menor o igual al pedido, entonces es igual al aluminio que está en fundición para así
             obtener 0kg y no un número negativo.
             */
-
             $aluminioSalida = 0;
             // Registrar el movimiento en el stock del aluminio en fundicion
             if ($usarAluminioFundicion == 1) {
@@ -215,17 +174,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
                 // Diferencia entre el aluminio pedido y el stock en fundicion
                 $aluminioFundicion[0]["cantidad"] -= $total_aluminio_pedido_kg;
                 $aluminioFundicion[0]["cantidad"] = $aluminioFundicion[0]["cantidad"] < 0 ? 0 : $aluminioFundicion[0]["cantidad"];
-
                 /*
                 El registro solo se verá reflejado dentro de una tabla de registros en fundición. El registro global se ve dentro
                 de los movimientos del aluminio global.
                 */
-                $descripcion = "Salida de " . (string) $aluminioSalida . "kg del carrito, del pedido No." . (string) $pedido_data['id_pedido'];
-                $db->doQuery("INSERT INTO stock_fundicion(id_pedido, tipo, descripcion, fecha, cantidad) VALUES(?, ?, ?, ?, ?)", [$pedido_data['id_pedido'], "Salida", $descripcion, $fecha, $aluminioSalida]);
+                $descripcion = "Salida de " . (string) $aluminioSalida . "kg del carrito, del pedido No." . (string) $pedidoData[0]['id_pedido'];
+                $db->doQuery("INSERT INTO stock_fundicion(id_pedido, tipo, descripcion, fecha, cantidad) VALUES(?, ?, ?, ?, ?)", [$pedidoData[0]['id_pedido'], "Salida", $descripcion, $fecha, $aluminioSalida]);
                 $idFundicion = $db->doQuery("SELECT id_fundicion FROM stock_fundicion ORDER BY id_fundicion DESC LIMIT 1");
                 $db->doQuery("INSERT INTO stock_fundicion_total(id_fundicion, cantidad) VALUES(?, ?)", [$idFundicion[0]["id_fundicion"], $aluminioFundicion[0]["cantidad"]]);
             }
-
             $borrar_carrito = $conexion->query('DELETE FROM carrito');
             echo json_encode(["RESULT" => "success_request"]);
             // Agregar un mensaje de finalizado que lo mande de nuevo a tomar_pedido.php que confirme este
