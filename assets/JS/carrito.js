@@ -41,14 +41,12 @@ document.getElementById('formFinalizarPedido').addEventListener('submit', async 
     if (!(await confirmarPedido())) return
 
     const form = new FormData(formulario);
-    console.log("Aqui")
     const peticion = await fetch("../controllers/procesar_carrito.php", {
         method: "POST",
         body: form
     });
     
     const respuesta = await peticion.json();
-    console.log(respuesta.RESULT)
     switch (respuesta.RESULT){
         case "success_request":
             alert("Pedido realizado con éxito.");
@@ -57,8 +55,11 @@ document.getElementById('formFinalizarPedido').addEventListener('submit', async 
         case "not_products_selected":
             alert("Debes seleccionar al menos 1 producto.");
             break;
-        case "not_registrers_aluminum":
+        case "not_registers_aluminum":
             alert("No existen registros de aluminio en stock.");
+            break;
+        case "not_registers_foundry":
+            alert("No existen registros de fundición.");
             break;
         case "not_enough_aluminum":
             alert("No cuenta con suficiente aluminio.");
