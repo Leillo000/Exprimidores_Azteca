@@ -121,36 +121,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
                 echo json_encode(["RESULT" => "error"]);
                 exit();
             }
-
-            // Se prepara la inserción a la base de datos de detalles pedido
-            $stmt_4 = $conexion->prepare('INSERT INTO detalles_pedidos(id_pedido, id_producto, cantidad, subtotal) 
-            VALUES (?, ?, ?, ?)');
-
-
+            
             // Se crea una consulta para pasar los datos del carrito a detalles_pedido
             $procesarCarrito = $conexion->query('SELECT id_producto, cantidad FROM carrito');
 
             while ($carrito = $procesarCarrito->fetch_assoc()) {
 
                 // Se obtiene el precio unitario de cada pedido para saber el subtotal de cada producto
-                $stmt_1 = $conexion->prepare('SELECT precio_unitario FROM productos WHERE id_producto = ?');
-                $stmt_1->bind_param('i', $carrito['id_producto']);
-                $stmt_1->execute();
+                $precioUnitario = $db->doQuery("SELECT precio_unitario FROM productos WHERE id_producto = ?", [$carrito['id_producto']]);
+                $subtotal = intval($carrito['cantidad']) * floatval($precioUnitario[0]['precio_unitario']);
 
-                $resultado_precio_u = $stmt_1->get_result();
-                $precio_unitario = $resultado_precio_u->fetch_assoc();
-                $subtotal = intval($carrito['cantidad']) * floatval($precio_unitario['precio_unitario']);
                 // Agregar los productos a detalles del producto
-                $stmt_4->bind_param
-                (
-                    'iiid',
+                $db->doQuery("INSERT INTO detalles_pedidos(id_pedido, id_producto, cantidad, subtotal) 
+                VALUES (?, ?, ?, ?)", [
                     $pedido,
                     $carrito['id_producto'],
                     $carrito['cantidad'],
                     $subtotal
-                );
-                $stmt_4->execute();
-                $stmt_4->reset(); // Limpia los parámetros de bindparam
+                ]);
             }
             $obtenerCliente = $db->doQuery("SELECT nombre FROM empresas WHERE id_cliente = ?", [$cliente]);
 
